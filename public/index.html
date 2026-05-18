@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Fazendinha</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+    <div class="status">
+        MOEDAS: <span id="moedas">0</span> | PLANTAS: <span id="plantas">0</span>
+        <div class="info" id="feedback">SEGURE as setas para andar | CLIQUE nas áreas</div>
+    </div>
+
+    <div id="game-container">
+        <div id="player" style="left: 380px; top: 230px;"></div>
+        <div id="lote" class="area" onclick="cliqueLote()">
+            <div id="local-terra">TERRA</div>
+            <div id="planta-visual"></div>
+        </div>
+        <div id="mercado" class="area" onclick="cliqueMercado()">MERCADO</div>
+    </div>
+
+    <script>
+        let dados = { moedas: 0, plantas: 0 };
+        let playerPos = { x: 380, y: 230 };
+        let statusPlantio = "vazio"; 
+        const vel = 5; // Velocidade menor por ciclo para movimento suave
+
+        // Objeto para rastrear quais teclas estão pressionadas
+        const teclasPressionadas = {};
+
+        const playerEl = document.getElementById('player');
+        const feedback = document.getElementById('feedback');
+
+        // Escuta quando a tecla é pressionada
+        window.addEventListener('keydown', (e) => {
+            teclasPressionadas[e.key] = true;
+        });
+
+        // Escuta quando a tecla é solta
+        window.addEventListener('keyup', (e) => {
+            teclasPressionadas[e.key] = false;
+        });
+
+        // Função de atualização (Game Loop)
+        function gameLoop() {
+            if (teclasPressionadas['ArrowUp'] && playerPos.y > 0) playerPos.y -= vel;
+            if (teclasPressionadas['ArrowDown'] && playerPos.y < 460) playerPos.y += vel;
+            if (teclasPressionadas['ArrowLeft'] && playerPos.x > 0) playerPos.x -= vel;
+            if (teclasPressionadas['ArrowRight'] && playerPos.x < 760) playerPos.x += vel;
+
+            atualizarPosicao();
+            requestAnimationFrame(gameLoop); // Chama o próximo quadro da animação
+        }
+
+        function atualizarPosicao() {
+            playerEl.style.left = playerPos.x + 'px';
+            playerEl.style.top = playerPos.y + 'px';
+        }
+
+
+        function estaPerto(alvoId) {
+            const rect = document.getElementById(alvoId).getBoundingClientRect();
+            const pRect = playerEl.getBoundingClientRect();
+            return !(pRect.right < rect.left - 20 || pRect.left > rect.right + 20 || pRect.bottom < rect.top - 20 || pRect.top > rect.bottom + 20);
+        }
+
+        function cliqueLote() {
+            if (estaPerto('lote')) interagirTerra();
+            else feedback.innerText = "Aproxime-se da TERRA!";
+        }
+
+        function cliqueMercado() {
+            if (estaPerto('mercado')) venderNoMercado();
+            else feedback.innerText = "Aproxime-se do MERCADO!";
+        }
+
+        function interagirTerra() {
+            const plantaVisual = document.getElementById('planta-visual');
+            const lugarTerra = document.getElementById('local-terra');
+
+            if (statusPlantio === "vazio") {
+                statusPlantio = "crescendo";
+                lugarTerra.innerText = "";
+                plantaVisual.className = "ponto";
+                feedback.innerText = "Sua planta está em crescimento...";
+
+                setTimeout(() => {
+                    if(statusPlantio === "crescendo") plantaVisual.className = "quadrado-claro";
+                }, 7000);
+
+                setTimeout(() => {
+                    if(statusPlantio === "crescendo") {
+                        statusPlantio = "pronto";
+                        plantaVisual.className = "quadrado-escuro";
+                        lugarTerra.innerText = "COLHER";
+                    }
+                }, 15000);
+
+            } else if (statusPlantio === "pronto") {
+                dados.plantas += 1;
+                statusPlantio = "vazio";
+                plantaVisual.className = "";
+                plantaVisual.style.display = "none";
+                lugarTerra.innerText = "TERRA";
+                feedback.innerText = "Planta colhida!";
+                atualizarUI();
+                salvarJogo();
+            }
+        }
+
+        function venderNoMercado() {
+            if (dados.plantas > 0) {
+                let lucro = dados.plantas * 20;
+                dados.moedas += lucro;
+                dados.plantas = 0;
+                feedback.innerText = "Vendido: +" + lucro + " moedas.";
+                atualizarUI();
+                salvarJogo();
+            }
+        }
+
+        async function carregarJogo() {
+            try {
+                const res = await fetch('/load');
+                dados = await res.json();
+                atualizarUI();
+            } catch(e) {}
+        }
+
+        async function salvarJogo() {
+            fetch('/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados)
+            });
+        }
+
+        function atualizarUI() {
+            document.getElementById('moedas').innerText = dados.moedas;
+            document.getElementById('plantas').innerText = dados.plantas;
+        }
+
+        // Inicia o carregamento e o loop do jogo
+        carregarJogo();
+        gameLoop(); 
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,19 @@
+        body { font-family: 'Courier New', monospace; text-align: center; background: #222; color: white; margin: 0; overflow: hidden; }
+        #game-container { position: relative; width: 800px; height: 500px; background: #567d46; margin: 20px auto; border: 10px solid #3e2723; }
+        
+        /* Personagem sem transição para resposta instantânea no loop */
+        #player { position: absolute; width: 30px; height: 30px; background: #ff5722; border: 2px solid #000; z-index: 10; pointer-events: none; }
+        
+        .area { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: bold; cursor: pointer; }
+        .area:hover { filter: brightness(1.2); }
+        
+        #lote { width: 100px; height: 100px; background: #795548; left: 600px; top: 300px; border: 3px dashed #ffeb3b; flex-direction: column; }
+        #mercado { width: 120px; height: 120px; background: #455a64; left: 50px; top: 50px; border: 4px solid #cfd8dc; }
+
+        #planta-visual { display: none; pointer-events: none; }
+        .ponto { width: 10px; height: 10px; background: #00ff00; border-radius: 50%; display: block !important; }
+        .quadrado-claro { width: 30px; height: 30px; background: #90ee90; display: block !important; }
+        .quadrado-escuro { width: 60px; height: 60px; background: #006400; border: 2px solid #fff; display: block !important; }
+
+        .status { background: #111; padding: 15px; font-size: 22px; color: #ffeb3b; border-bottom: 2px solid #444; }
+        .info { font-size: 14px; color: #aaa; margin-top: 5px; }
